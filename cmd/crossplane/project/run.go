@@ -87,6 +87,7 @@ type RunCmd struct {
 	initResources  []runtime.RawExtension
 	extraResources []runtime.RawExtension
 	kindConfig     *v1alpha4.Cluster
+	xpHelmValues   map[string]any
 }
 
 // Help returns help for the run command.
@@ -153,6 +154,12 @@ func (c *RunCmd) AfterApply() error {
 		}
 
 		c.kindConfig = kindCfg
+	}
+
+	if v := c.proj.Spec.Runtime.Crossplane.ExtraHelmValues; len(v) > 0 {
+		if err := yaml.Unmarshal(v, &c.xpHelmValues); err != nil {
+			return errors.Wrap(err, "failed to parse crossplane extraHelmValues")
+		}
 	}
 
 	return nil
@@ -267,6 +274,8 @@ func (c *RunCmd) Run(logger logging.Logger, sp terminal.SpinnerPrinter, cfg *con
 				Project:           c.proj,
 				AttachContainers:  c.proj.Spec.Runtime.Kind.Network.AttachContainers,
 				StorageType:       devv1alpha1.StorageType(c.proj.Spec.Runtime.Registry.Storage.Type),
+				ExtraHelmValues:   c.xpHelmValues,
+				ExtraFlags:        c.proj.Spec.Runtime.Crossplane.ExtraFlags,
 			})
 			if ctpErr != nil {
 				ch.SendEvent("Setting up control plane", async.EventStatusFailure)

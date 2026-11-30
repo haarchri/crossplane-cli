@@ -80,6 +80,12 @@ type EnsureOptions struct {
 	AttachContainers []string
 	// StorageType is the local registry's storage backend.
 	StorageType v1alpha1.StorageType
+	// ExtraHelmValues are additional chart values from the project's
+	// runtime spec, merged over the installation's defaults.
+	ExtraHelmValues map[string]any
+	// ExtraFlags are additional Crossplane flags from the project's runtime
+	// spec.
+	ExtraFlags []string
 }
 
 // DefaultProvider is the provider used when neither the project's runtime
@@ -147,6 +153,8 @@ func (*KindProvider) Ensure(ctx context.Context, o EnsureOptions) (DevControlPla
 		WithInternal(o.Internal),
 		WithKindConfig(o.KindConfig),
 		WithStorageType(o.StorageType),
+		WithExtraHelmValues(o.ExtraHelmValues),
+		WithExtraFlags(o.ExtraFlags),
 	)
 }
 
