@@ -611,11 +611,15 @@ func ensureCrossplane(ctx context.Context, restConfig *rest.Config, cl client.Cl
 		return err
 	}
 
+	mgrOpts := []helm.ManagerOption{helm.Wait()}
+	if dist.VersionFilter != nil {
+		mgrOpts = append(mgrOpts, helm.WithVersionFilter(dist.VersionFilter))
+	}
 	mgr, err := helm.NewManager(restConfig,
 		dist.Chart,
 		dist.RepoURL,
 		crossplaneNamespace,
-		helm.Wait(),
+		mgrOpts...,
 	)
 	if err != nil {
 		return errors.Wrap(err, "failed to build new helm manager")
