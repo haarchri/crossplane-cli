@@ -647,15 +647,13 @@ func ensureCrossplane(ctx context.Context, restConfig *rest.Config, cl client.Cl
 }
 
 func crossplaneHelmValues(dist Distribution, caConfigMap string, clusterAdmin, defaultMRAP bool, extraValues map[string]any, extraFlags []string) (map[string]any, error) {
-	// The distribution's values are the base; the provider's own values are
-	// merged over them, so the provider's flags keep working regardless of
-	// the distribution. The project's extra values merge over both.
+	// The distribution's values are the base and own the default args; the
+	// provider's own values - which carry no args - are merged over them,
+	// so the provider's flags keep working regardless of the distribution.
+	// The project's extra values merge over both.
 	values := map[string]any{}
 	mergeValues(values, dist.Values)
 	mergeValues(values, map[string]any{
-		"args": []any{
-			"--enable-dependency-version-upgrades",
-		},
 		"registryCaBundleConfig": map[string]any{
 			"name": caConfigMap,
 			"key":  certs.SecretKeyCACert,
